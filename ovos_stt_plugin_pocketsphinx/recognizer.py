@@ -103,19 +103,16 @@ class PocketSphinxRecognizer:
     def read_wave_file(file_path):
         """Read a wave file through whichever source class is installed.
 
-        ovos-plugin-manager replaces ``speech_recognition.AudioFile`` with
-        its own class (``ovos_plugin_manager.utils.audio``) from 2.2 on, and
-        importing this package installs that replacement: the plugin's
-        ``__init__`` imports ``ovos_plugin_manager.templates.stt``, which
-        pulls it in. The replacement does not subclass
-        ``speech_recognition.AudioSource``, which is exactly what
-        ``Recognizer.record()`` asserts, so ``record()`` refuses the source
-        it is handed and raises "Source must be an audio source". The
-        replacement reads the stream itself instead.
-
-        This package declares ``ovos-plugin-manager>=0.0.1a7`` with no upper
-        bound, so both source classes are in range. The test is therefore
-        for the property ``record()`` checks, not for a version.
+        ovos-plugin-manager 2.x replaced ``speech_recognition.AudioFile``
+        with its own class (``ovos_plugin_manager.utils.audio``), which does
+        not subclass ``speech_recognition.AudioSource``, exactly what
+        ``Recognizer.record()`` asserts, so ``record()`` refused the source
+        and raised "Source must be an audio source". Current OPM releases
+        ship that class without replacing ``sr.AudioFile`` (measured on
+        3.2.5a1). This package declares ``ovos-plugin-manager>=0.0.1a7``
+        with no upper bound, so both shapes are in range: read through
+        ``record()`` for an ``AudioSource``, through the source's own
+        ``read()`` otherwise.
 
         Same fix as ovos-microphone-plugin-files#26, same upstream cause.
         """

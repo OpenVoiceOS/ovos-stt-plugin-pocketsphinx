@@ -1,19 +1,14 @@
 """recognize_wav reads a wave through whichever source class is installed.
 
-ovos-plugin-manager replaces ``speech_recognition.AudioFile`` with its own
-class from 2.2 on, and importing this package installs that replacement:
-``ovos_stt_plugin_pocketsphinx/__init__.py`` imports
-``ovos_plugin_manager.templates.stt``, which pulls in
-``ovos_plugin_manager.utils.audio``.
-
-The replacement does not subclass ``speech_recognition.AudioSource``, and
-``Recognizer.record()`` asserts exactly that, so the old
-``with sr.AudioFile(path) as source: r.record(source)`` raised
-``AssertionError: Source must be an audio source`` on any current install.
-
-This package declares ``ovos-plugin-manager>=0.0.1a7`` with no upper bound,
-so both source classes are in range and these tests drive the property
-``record()`` checks rather than a version. Same shape as
+ovos-plugin-manager 2.x replaced ``speech_recognition.AudioFile`` with its
+own class (``ovos_plugin_manager.utils.audio``), which does not subclass
+``speech_recognition.AudioSource``, exactly what ``Recognizer.record()``
+asserts, so the old ``with sr.AudioFile(path) as source: r.record(source)``
+raised ``AssertionError: Source must be an audio source``. Current OPM
+releases ship that class without replacing ``sr.AudioFile`` (measured on
+3.2.5a1), but this package declares ``ovos-plugin-manager>=0.0.1a7`` with
+no upper bound, so both source classes are in range and these tests drive
+the property ``record()`` checks rather than a version. Same shape as
 ovos-microphone-plugin-files#26.
 """
 import os
@@ -118,21 +113,39 @@ class TestReadWaveFile(unittest.TestCase):
         self.assertIsInstance(audio, sr.AudioData)
         self.assertEqual(len(audio.frame_data), 16000)
 
-    def test_the_installed_source_really_is_the_opm_one(self):
-        """The control on the test above.
+    def test_the_no_patch_branch_matches_the_installed_class(self):
+        """The control on the no-patch test above.
 
-        If ovos-plugin-manager ever stops replacing the class, the test
-        above still passes and stops covering the defect. This says out
-        loud which class was exercised, so a change upstream is visible
-        rather than silent.
+        OPM 2.x replaced ``sr.AudioFile`` with a non-``AudioSource``
+        class; current OPM leaves the upstream class in place. Both
+        shapes are inside the declared floor, so this control spies on
+        both calls and asserts the branch matching the installed class
+        is the one taken. An upstream change stays visible instead of
+        silently switching which branch the no-patch test covers.
         """
-        self.assertFalse(
-            issubclass(sr.AudioFile, sr.AudioSource),
-            "speech_recognition.AudioFile is NOT patched in this "
-            "environment: ovos-plugin-manager no longer replaces it, or it "
-            "was imported before the plugin. The no-patch branch is the "
-            "one under test here, and the OPM branch is covered only by "
-            "test_an_opm_style_source_is_read_through_read.")
+        path = _wave_file()
+        calls = []
+        real_record = sr.Recognizer.record
+        real_read = getattr(sr.AudioFile, "read", None)
+
+        def record_spy(recognizer, source):
+            calls.append("record")
+            return real_record(recognizer, source)
+
+        def read_spy(source):
+            calls.append("read")
+            return real_read(source)
+
+        with patch.object(sr.Recognizer, "record", record_spy), \
+                patch.object(sr.AudioFile, "read", read_spy, create=True):
+            audio = PocketSphinxRecognizer.read_wave_file(path)
+
+        self.assertIsInstance(audio, sr.AudioData)
+        expected = "record" if issubclass(sr.AudioFile, sr.AudioSource) else "read"
+        self.assertEqual(
+            calls, [expected],
+            f"installed sr.AudioFile is {sr.AudioFile!r}; read_wave_file "
+            f"must take the {expected!r} branch for it")
 
 
 if __name__ == "__main__":
