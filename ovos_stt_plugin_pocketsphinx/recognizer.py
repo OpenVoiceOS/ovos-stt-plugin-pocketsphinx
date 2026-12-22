@@ -99,9 +99,29 @@ class PocketSphinxRecognizer:
             return hypothesis.hypstr
         raise sr.UnknownValueError()  # no transcriptions available
 
-    def recognize_wav(self, file_path, keyword_entries=None, grammar=None):
-        r = sr.Recognizer()
+    @staticmethod
+    def read_wave_file(file_path):
+        """Read a wave file through whichever source class is installed.
+
+        ovos-plugin-manager 2.x replaced ``speech_recognition.AudioFile``
+        with its own class (``ovos_plugin_manager.utils.audio``), which does
+        not subclass ``speech_recognition.AudioSource``, exactly what
+        ``Recognizer.record()`` asserts, so ``record()`` refused the source
+        and raised "Source must be an audio source". Current OPM releases
+        ship that class without replacing ``sr.AudioFile`` (measured on
+        3.2.5a1). This package declares ``ovos-plugin-manager>=1.0.0``
+        with no upper bound, so both shapes are in range: read through
+        ``record()`` for an ``AudioSource``, through the source's own
+        ``read()`` otherwise.
+
+        Same fix as ovos-microphone-plugin-files#26, same upstream cause.
+        """
         with sr.AudioFile(file_path) as source:
-            audio = r.record(source)
+            if isinstance(source, sr.AudioSource):
+                return sr.Recognizer().record(source)
+            return source.read()
+
+    def recognize_wav(self, file_path, keyword_entries=None, grammar=None):
+        audio = self.read_wave_file(file_path)
         return self.recognize(audio, keyword_entries, grammar)
 
