@@ -109,7 +109,7 @@ class PocketSphinxRecognizer:
         ``Recognizer.record()`` asserts, so ``record()`` refused the source
         and raised "Source must be an audio source". Current OPM releases
         ship that class without replacing ``sr.AudioFile`` (measured on
-        3.2.5a1). This package declares ``ovos-plugin-manager>=0.0.1a7``
+        3.2.5a1). This package declares ``ovos-plugin-manager>=1.0.0``
         with no upper bound, so both shapes are in range: read through
         ``record()`` for an ``AudioSource``, through the source's own
         ``read()`` otherwise.

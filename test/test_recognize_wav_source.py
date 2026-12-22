@@ -6,12 +6,13 @@ own class (``ovos_plugin_manager.utils.audio``), which does not subclass
 asserts, so the old ``with sr.AudioFile(path) as source: r.record(source)``
 raised ``AssertionError: Source must be an audio source``. Current OPM
 releases ship that class without replacing ``sr.AudioFile`` (measured on
-3.2.5a1), but this package declares ``ovos-plugin-manager>=0.0.1a7`` with
+3.2.5a1), but this package declares ``ovos-plugin-manager>=1.0.0`` with
 no upper bound, so both source classes are in range and these tests drive
 the property ``record()`` checks rather than a version. Same shape as
 ovos-microphone-plugin-files#26.
 """
 import os
+import shutil
 import struct
 import tempfile
 import unittest
@@ -23,8 +24,10 @@ import speech_recognition as sr
 from ovos_stt_plugin_pocketsphinx.recognizer import PocketSphinxRecognizer
 
 
-def _wave_file(frames=8000):
-    path = os.path.join(tempfile.mkdtemp(prefix="t4183-"), "a.wav")
+def _wave_file(test, frames=8000):
+    folder = tempfile.mkdtemp(prefix="t4183-")
+    test.addCleanup(shutil.rmtree, folder)
+    path = os.path.join(folder, "a.wav")
     with wave.open(path, "wb") as handle:
         handle.setnchannels(1)
         handle.setsampwidth(2)
@@ -60,7 +63,6 @@ class _UpstreamStyleSource(sr.AudioSource):
     """An ``AudioSource`` with no ``read()``, as the upstream class is."""
 
     def __init__(self, path):
-        self._inner = sr.AudioFile.__mro__[0]
         self.path = path
         self._file = None
         self.stream = None
@@ -90,7 +92,7 @@ class TestReadWaveFile(unittest.TestCase):
 
     def test_an_opm_style_source_is_read_through_read(self):
         """The branch that was broken. record() refuses this source."""
-        path = _wave_file()
+        path = _wave_file(self)
         with patch.object(sr, "AudioFile", _OPMStyleSource):
             audio = PocketSphinxRecognizer.read_wave_file(path)
         self.assertIsInstance(audio, sr.AudioData)
@@ -98,7 +100,7 @@ class TestReadWaveFile(unittest.TestCase):
 
     def test_an_upstream_source_is_read_through_record(self):
         """The branch that always worked, kept working."""
-        path = _wave_file()
+        path = _wave_file(self)
         with patch.object(sr, "AudioFile", _UpstreamStyleSource):
             audio = PocketSphinxRecognizer.read_wave_file(path)
         self.assertIsInstance(audio, sr.AudioData)
@@ -108,7 +110,7 @@ class TestReadWaveFile(unittest.TestCase):
         """No patching. Whichever class this install actually has, the
         wave comes back. This is the test that would have caught the
         defect on a normal developer machine."""
-        path = _wave_file()
+        path = _wave_file(self)
         audio = PocketSphinxRecognizer.read_wave_file(path)
         self.assertIsInstance(audio, sr.AudioData)
         self.assertEqual(len(audio.frame_data), 16000)
@@ -123,7 +125,7 @@ class TestReadWaveFile(unittest.TestCase):
         is the one taken. An upstream change stays visible instead of
         silently switching which branch the no-patch test covers.
         """
-        path = _wave_file()
+        path = _wave_file(self)
         calls = []
         real_record = sr.Recognizer.record
         real_read = getattr(sr.AudioFile, "read", None)
