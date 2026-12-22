@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.2a1](https://github.com/OpenVoiceOS/ovos-stt-plugin-pocketsphinx/tree/0.2.2a1) (2026-12-22)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-stt-plugin-pocketsphinx/compare/0.2.1a4...0.2.2a1)
+
+**Merged pull requests:**
+
+- fix: read the wave through the source the installed OPM provides [\#7](https://github.com/OpenVoiceOS/ovos-stt-plugin-pocketsphinx/pull/7) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.2.1a4](https://github.com/OpenVoiceOS/ovos-stt-plugin-pocketsphinx/tree/0.2.1a4) (2026-10-28)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-stt-plugin-pocketsphinx/compare/0.2.1a3...0.2.1a4)
