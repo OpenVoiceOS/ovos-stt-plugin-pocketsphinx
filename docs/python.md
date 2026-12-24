@@ -67,8 +67,8 @@ A sensitivity outside the range, or a keyword that is not a string, raises `Asse
 Give `grammar` as the path of a JSGF grammar file.
 
 - The grammar name and its public rule have the same name as the file, without the extension.
-- The recognizer writes a `.fsg` file next to the grammar file, and it reads that file on later calls.
-- After you edit the grammar, delete the `.fsg` file.
+- The recognizer writes a `.fsg` file next to the grammar file.
+- When that `.fsg` file exists, a call that gives `grammar` raises `TypeError`. Delete the `.fsg` file before each such call.
 
 A path that does not exist raises `ValueError`. No test covers a successful grammar search.
 

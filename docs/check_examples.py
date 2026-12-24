@@ -78,6 +78,13 @@ for node in ast.walk(init):
 found = dict(rows(models, "| Key | Log message |"))
 check("log messages", found == logs, f"{found}")
 
+# default column: the keys with an English fallback have a built-in file
+defaults = {r[0]: r[1] for r in rows(readme, "| Key | Default |")}
+for key in logs:
+    noun = "dictionary" if expected[key].endswith(".dict") else "model"
+    check(f"default {key}", defaults[key] == f"English: the built-in {noun}. Other languages: none.", defaults[key])
+check("default lang", defaults["lang"] == "stt.lang, then the global lang", defaults["lang"])
+
 # path errors, in source order
 messages = []
 for node in ast.walk(rec):
@@ -88,6 +95,18 @@ for node in ast.walk(rec):
 found = [r[1] for r in rows(models, "| Checked | Message starts with |")]
 check("error messages", found == messages, f"{len(found)} of {len(messages)}")
 
+# checked column: recognizer parameter -> variable of the constructor call -> key
+ctor = next(n for n in ast.walk(rec) if isinstance(n, ast.FunctionDef) and n.name == "__init__")
+params = [a.arg for a in ctor.args.args if a.arg != "self"]
+call = next(n for n in ast.walk(init)
+            if isinstance(n, ast.Call) and ast.unparse(n.func) == "PocketSphinxRecognizer")
+key_of = {param: config_vars[arg.id] for param, arg in zip(params, call.args)}
+kinds = {"isdir": "Folder", "isfile": "File"}
+checked = [f"{kinds[n.test.operand.func.id]} of {key_of[n.test.operand.args[0].id]}"
+           for n in ctor.body if isinstance(n, ast.If)]
+found = [r[0] for r in rows(models, "| Checked | Message starts with |")]
+check("checked column", found == checked, f"{found}")
+
 # entry points
 points = set()
 for group, body in re.findall(r'\[project\.entry-points\."([^"]+)"\]\n(.*?)(?=\n\[|\Z)', project, re.S):
@@ -95,6 +114,8 @@ for group, body in re.findall(r'\[project\.entry-points\."([^"]+)"\]\n(.*?)(?=\n
         points.add((group, name, target))
 found = {(r[0], "ovos-stt-plugin-pocketsphinx", r[1]) for r in rows(models, "| Group | Object |")}
 check("entry points", found == points, f"{len(found)} of {len(points)}")
+found = set(re.findall(r"`((?:opm|mycroft)\.[a-z_.]+)`", quirks))
+check("quirks entry point groups", found == {p[0] for p in points}, f"{sorted(found)}")
 
 # mycroft.conf blocks
 names = {p[1] for p in points}

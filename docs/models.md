@@ -47,10 +47,7 @@ The plugin does not load when one key is missing.
 
 Use absolute paths. The plugin does not expand `~`.
 
-You can find models in these places.
-
-- [Iberian language models](https://github.com/JarbasIberianLanguageResources/iberian-sphinx)
-- [CMU Sphinx acoustic and language models on SourceForge](https://sourceforge.net/projects/cmusphinx/files/Acoustic%20and%20Language%20Models/)
+You can find models on [the CMU Sphinx page of SourceForge](https://sourceforge.net/projects/cmusphinx/files/Acoustic%20and%20Language%20Models/).
 
 The plugin lists only `en-us` in the STT configurations that it gives to OpenVoiceOS.
 

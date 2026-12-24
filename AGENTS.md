@@ -44,4 +44,4 @@ python3 docs/check_examples.py
 - The same two files assert keyword search results at set sensitivities, and the range check of the sensitivity.
 - `test/test_recognize_wav_source.py` asserts that `read_wave_file` works with both kinds of `AudioFile` class.
 - `.github/workflows/license_check.yml` checks the licenses of the dependencies.
-- A merge to `dev` runs `.github/workflows/release_workflow.yml`, which edits `version.py` and `CHANGELOG.md`. Do not edit them by hand.
+- A merged pull request to `dev` runs `.github/workflows/release_workflow.yml`. It edits `version.py` and `CHANGELOG.md`, except when the pull request changes only documentation. `docs/check_examples.py` does not count as documentation. Do not edit the two files by hand.
