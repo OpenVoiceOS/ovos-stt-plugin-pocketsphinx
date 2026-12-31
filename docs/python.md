@@ -81,4 +81,4 @@ Use a separate recognizer for free-form recognition after a keyword search or a 
 
 ---
 
-[← Prev](models.md) · [Home](index.md) · [Next →](prerelease-quirks.md)
+[← Prev](models.md) · [Home](index.md)

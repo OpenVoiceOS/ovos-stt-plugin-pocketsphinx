@@ -14,7 +14,6 @@ PKG = ROOT / "ovos_stt_plugin_pocketsphinx"
 readme = (ROOT / "readme.md").read_text()
 models = (ROOT / "docs/models.md").read_text()
 python = (ROOT / "docs/python.md").read_text()
-quirks = (ROOT / "docs/prerelease-quirks.md").read_text()
 init_src = (PKG / "__init__.py").read_text()
 rec_src = (PKG / "recognizer.py").read_text()
 project = (ROOT / "pyproject.toml").read_text()
@@ -114,8 +113,6 @@ for group, body in re.findall(r'\[project\.entry-points\."([^"]+)"\]\n(.*?)(?=\n
         points.add((group, name, target))
 found = {(r[0], "ovos-stt-plugin-pocketsphinx", r[1]) for r in rows(models, "| Group | Object |")}
 check("entry points", found == points, f"{len(found)} of {len(points)}")
-found = set(re.findall(r"`((?:opm|mycroft)\.[a-z_.]+)`", quirks))
-check("quirks entry point groups", found == {p[0] for p in points}, f"{sorted(found)}")
 
 # mycroft.conf blocks
 names = {p[1] for p in points}
@@ -168,8 +165,6 @@ check("python.md low sensitivity", 'at 0.1 it reports "aardvark"' in python)
 
 formula = re.search(r'/1e\{(.+?)\}/', rec_src).group(1)
 check("threshold formula", f"1e({formula})" in python, formula)
-
-check("quirks get_model_path", ("get_model_path()" in quirks) == ("get_model_path()" in rec_src))
 
 command = "ovos-stt-server --engine ovos-stt-plugin-pocketsphinx"
 check("server command", command in readme and command in (ROOT / "Dockerfile").read_text())
