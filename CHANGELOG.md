@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.2a3](https://github.com/OpenVoiceOS/ovos-stt-plugin-pocketsphinx/tree/0.2.2a3) (2026-12-31)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-stt-plugin-pocketsphinx/compare/0.2.2a2...0.2.2a3)
+
+**Merged pull requests:**
+
+- docs: remove the prerelease quirks page [\#21](https://github.com/OpenVoiceOS/ovos-stt-plugin-pocketsphinx/pull/21) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.2.2a2](https://github.com/OpenVoiceOS/ovos-stt-plugin-pocketsphinx/tree/0.2.2a2) (2026-12-25)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-stt-plugin-pocketsphinx/compare/0.2.2a1...0.2.2a2)
